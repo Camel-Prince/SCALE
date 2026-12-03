@@ -8,6 +8,7 @@ import hashlib
 import importlib.util
 import json
 import logging
+import math
 import os
 import sys
 import tempfile
@@ -149,15 +150,28 @@ class SearchContract(unittest.IsolatedAsyncioTestCase):
         with patch.dict(sys.modules, support):
             spec.loader.exec_module(upstream)
         self.optimizer.data_utils = upstream.DataUtils(str(self.root))
-        for number in (1, 2, 3, 4):
+        for number in range(1, 7):
             await self.evaluate(number)
-            if number >= 3:
+            if number in (3, 4):
                 # A shortlist of one removes sampling randomness. With raw few-shot
                 # score R3 would lose to R2. With raw prediction R4 would lose to R3.
                 candidates = self.optimizer.data_utils.get_top_rounds(1)
                 parent = self.optimizer.data_utils.select_round(candidates)
                 self.assertEqual(parent["round"], number)
                 self.assertAlmostEqual(parent["score"], 0.84 if number == 3 else 0.88)
+
+        # Generating candidate seven in paper mode leaves all six prior
+        # rounds eligible. Force the last choice to exercise the tail.
+        choices = self.optimizer.data_utils.get_top_rounds(7)
+        self.assertEqual({row["round"] for row in choices}, set(range(1, 7)))
+        ranked = sorted(choices, key=lambda row: row["score"], reverse=True)
+        weights = [math.exp(20 * (row["score"] - ranked[0]["score"])) for row in ranked]
+        expected = [0.3 / 6 + 0.7 * w / sum(weights) for w in weights]
+        with patch.object(upstream.np.random, "choice", return_value=5) as draw:
+            self.assertEqual(self.optimizer.data_utils.select_round(choices), ranked[-1])
+        self.assertEqual(draw.call_args.args, (6,))
+        for actual, probability in zip(draw.call_args.kwargs["p"], expected):
+            self.assertAlmostEqual(actual, probability)
 
 
 if __name__ == "__main__":
