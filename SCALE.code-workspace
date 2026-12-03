@@ -1,0 +1,29 @@
+{
+  "folders": [
+    { "name": "SCALE", "path": "." }
+  ],
+  "tasks": {
+    "version": "2.0.0",
+    "tasks": [
+      {
+        "label": "SCALE: 启动 Codex MAS",
+        "type": "process",
+        "command": "codex",
+        "args": [
+          "作为 SCALE 项目的协调者开始或接续已发表会议论文的复现。读取 AGENTS.md 和 GitHub 阶段 Issue #2，核对已有 PR、负责人、测试与待办。先只读检查同一父目录中已有的 Aflow 或 AFlow 项目，核实是否保留会议实现，记录路径、源码位置和差异。用独立的实现、验证 worker 推进尚未完成的任务，避免重复认领已完成的任务。先跑离线验收；按阶段 Issue 记录证据再决定下一步。"
+        ],
+        "options": { "cwd": "${workspaceFolder:SCALE}" },
+        "presentation": { "reveal": "always", "focus": true, "panel": "dedicated" },
+        "problemMatcher": []
+      },
+      {
+        "label": "SCALE: 运行离线验收",
+        "type": "process",
+        "command": "python3",
+        "args": ["-m", "unittest", "discover", "-s", "tests", "-p", "test*.py", "-v"],
+        "options": { "cwd": "${workspaceFolder:SCALE}" },
+        "problemMatcher": []
+      }
+    ]
+  }
+}
