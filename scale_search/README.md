@@ -8,6 +8,8 @@ The original [optimizer loop](https://github.com/FoundationAgents/AFlow/blob/3f4
 
 For each candidate the optimizer LLM makes a separate prediction before any execution of that candidate. Its dedicated prompt includes the candidate graph and prompts, operator descriptions, two validation examples, and earlier warm-up graphs with their measured and predicted scores. Computing predictions during warm-up supports the reference history in Appendix A.1. Full execution alone determines each warm-up score. Source code is included as data in the prediction prompt.
 
+The launcher's parent candidate limit equals the planned total number of rounds, so every existing candidate remains eligible as in Eq. 4. The pinned selector multiplies fractional scores by 100 and applies its softmax coefficient 0.2 and uniform mixture weight 0.3. The seed initializes the Python and NumPy generators; it cannot determine responses from a hosted LLM.
+
 The calibration subset is drawn once deterministically from the warm-up item scores. Ten equally spaced bins and the initial bin-size softmax determine sampling. Exhausted bins are removed and their probability mass is redistributed. A fractional item count is rounded up. Eq. 9 uses the resulting actual sampling fraction. These rounding, seed and fixed-subset choices are explicit reconstruction decisions.
 
 ## Run with the selected models

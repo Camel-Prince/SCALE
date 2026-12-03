@@ -3,6 +3,7 @@ import argparse
 import asyncio
 import json
 import os
+import random
 import shutil
 import subprocess
 import sys
@@ -93,12 +94,13 @@ async def run():
     from scripts.async_llm import LLMConfig
     from scripts.optimizer import Optimizer
 
+    random.seed(args.seed)
     np.random.seed(args.seed)
     task = EXPERIMENT_CONFIGS[args.dataset]
     opt = Optimizer(dataset=task.dataset, question_type=task.question_type, operators=task.operators,
                     opt_llm_config=LLMConfig(dict(settings, model=args.optimizer)),
                     exec_llm_config=LLMConfig(dict(settings, model=args.executor)),
-                    optimized_path="workspace", sample=4, max_rounds=args.rounds - 1,
+                    optimized_path="workspace", sample=args.rounds, max_rounds=args.rounds - 1,
                     validation_rounds=args.validation_repeats)
     install(opt, params, description=args.description, examples=examples, executor=args.executor)
     for parent_round in range(1, args.rounds):
